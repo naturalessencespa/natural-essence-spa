@@ -464,15 +464,38 @@ const fetchAppointments = async (
   // OBTENER DATOS FORMULARIO
   const fetchFormData = async () => {
 
- const { data: clientsData } =
-  await supabase
 
+let clientsData: any[] = [];
+
+const pageSize = 1000;
+
+for (let from = 0; ; from += pageSize) {
+
+  const { data, error } = await supabase
     .from("clients")
-
     .select("*")
-
     .eq("active", true)
-    .eq("branch_id", selectedBranch);
+    .eq("branch_id", selectedBranch)
+    .order("id", { ascending: true })
+    .range(from, from + pageSize - 1);
+
+  if (error) {
+    console.error("ERROR CARGANDO CLIENTES:", error);
+    alert("Error al cargar clientes: " + error.message);
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    break;
+  }
+
+  clientsData.push(...data);
+
+  if (data.length < pageSize) {
+    break;
+  }
+}
+
 
    
 
