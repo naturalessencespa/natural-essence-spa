@@ -200,16 +200,47 @@ useEffect(() => {
 }, [selectedBranch]);
 
 
+
 const loadFormData = async () => {
 
-const { data: clientsData } = await supabase
-  .from("clients")
-  .select("*")
-  .eq("active", true)
-  .eq("branch_id", selectedBranch)
-  .order("full_name");
+  // OBTENER TODOS LOS CLIENTES POR BLOQUES DE 1000
+  let clientsData: any[] = [];
+  let from = 0;
+  const pageSize = 1000;
 
-  setClients(clientsData || []);
+  while (true) {
+    const {
+      data,
+      error
+    } = await supabase
+      .from("clients")
+      .select("*")
+      .eq("active", true)
+      .eq("branch_id", selectedBranch)
+      .order("id", { ascending: true })
+      .range(from, from + pageSize - 1);
+
+    if (error) {
+      console.error("Error cargando clientes:", error);
+      break;
+    }
+
+    clientsData = [
+      ...clientsData,
+      ...(data || [])
+    ];
+
+    if (!data || data.length < pageSize) {
+      break;
+    }
+
+    from += pageSize;
+  }
+
+  setClients(clientsData);
+
+  // DEBAJO DE AQUÍ CONSERVA TU CÓDIGO ACTUAL
+
 
  const { data: servicesData } = await supabase
   .from("branch_services")
