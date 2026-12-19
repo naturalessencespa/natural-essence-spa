@@ -278,21 +278,39 @@ setSales(
           true
         );
 
+// OBTENER TODOS LOS CLIENTES POR BLOQUES DE 1000
+let clientsData: any[] = [];
+let from = 0;
+const pageSize = 1000;
+
+while (true) {
   const {
-  data: clientsData
-} = await supabase
-  .from(
-    "clients"
-  )
-  .select("*")
-  .eq(
-    "active",
-    true
-  )
-  .eq(
-    "branch_id",
-    selectedBranch
-  );
+    data,
+    error
+  } = await supabase
+    .from("clients")
+    .select("*")
+    .eq("active", true)
+    .eq("branch_id", selectedBranch)
+    .order("id", { ascending: true })
+    .range(from, from + pageSize - 1);
+
+  if (error) {
+    console.error("Error cargando clientes:", error);
+    break;
+  }
+
+  clientsData = [
+    ...clientsData,
+    ...(data || [])
+  ];
+
+  if (!data || data.length < pageSize) {
+    break;
+  }
+
+  from += pageSize;
+}
 
     setProducts(
       productsData || []
