@@ -1,5 +1,7 @@
 "use client";
 
+import Select from "react-select";
+
 import {
   useEffect,
   useState,
@@ -852,39 +854,102 @@ useEffect(() => {
 
         </select>
 
-        {/* CLIENTE */}
-        <select
+       
+{/* CLIENTE */}
+<Select
+  options={clients
+    .slice()
+    .sort((a, b) =>
+      (a.full_name || "").localeCompare(
+        b.full_name || "",
+        "es",
+        { sensitivity: "base" }
+      )
+    )
+    .map((client) => ({
+      value: String(client.id),
+      label: client.full_name,
+    }))
+  }
+  value={
+    clients
+      .map((client) => ({
+        value: String(client.id),
+        label: client.full_name,
+      }))
+      .find((option) => option.value === clientId) || null
+  }
+  onChange={(option) => {
+    setClientId(option?.value || "");
+  }}
+  placeholder="Buscar cliente por nombre..."
+  isSearchable
+  isClearable
+  noOptionsMessage={() => "No se encontraron clientes"}
+  loadingMessage={() => "Cargando clientes..."}
+  maxMenuHeight={220}
+  menuPosition="fixed"
+  styles={{
+    control: (base, state) => ({
+      ...base,
+      minHeight: "58px",
+      borderRadius: "18px",
+      borderColor: state.isFocused ? "#243847" : "#e5e7eb",
+      boxShadow: state.isFocused
+        ? "0 0 0 1px #243847"
+        : "none",
+      padding: "0 8px",
+      fontSize: "15px",
+      "&:hover": {
+        borderColor: "#243847",
+      },
+    }),
+    valueContainer: (base) => ({
+      ...base,
+      padding: "0 10px",
+    }),
+    placeholder: (base) => ({
+      ...base,
+      color: "#9ca3af",
+    }),
+    input: (base) => ({
+      ...base,
+      color: "#243847",
+    }),
+    singleValue: (base) => ({
+      ...base,
+      color: "#243847",
+      fontWeight: 500,
+    }),
+    menu: (base) => ({
+      ...base,
+      zIndex: 9999,
+      borderRadius: "14px",
+      overflow: "hidden",
+      boxShadow: "0 8px 25px rgba(0,0,0,0.12)",
+    }),
+    menuList: (base) => ({
+      ...base,
+      padding: "6px",
+    }),
+    option: (base, state) => ({
+      ...base,
+      padding: "12px 14px",
+      borderRadius: "9px",
+      cursor: "pointer",
+      color: "#243847",
+      backgroundColor: state.isSelected
+        ? "#e8edf0"
+        : state.isFocused
+          ? "#f3f4f6"
+          : "white",
+    }),
+    indicatorSeparator: () => ({
+      display: "none",
+    }),
+  }}
+/>
 
-          value={clientId}
-
-          onChange={(e) =>
-            setClientId(
-              e.target.value
-            )
-          }
-
-          className="w-full border p-4 rounded-2xl"
-
-        >
-
-          <option value="">
-            Cliente opcional
-          </option>
-
-          {clients.map((client) => (
-
-            <option
-              key={client.id}
-              value={client.id}
-            >
-
-              {client.full_name}
-
-            </option>
-
-          ))}
-
-        </select>
 
         {/* TRABAJADORA */}
         <select
