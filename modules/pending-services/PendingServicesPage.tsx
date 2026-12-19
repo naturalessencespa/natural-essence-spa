@@ -840,12 +840,12 @@ const deletePendingSale = async (id: number) => {
     />
 
     <button
-      onClick={() => {
-
+  onClick={async () => {
   resetCreateSaleForm();
 
-  setShowCreateModal(true);
+  await loadFormData();
 
+  setShowCreateModal(true);
 }}
       className="bg-[#243847] text-white px-5 py-3 rounded-2xl whitespace-nowrap"
     >
