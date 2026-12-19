@@ -483,23 +483,39 @@ const packageBalance = useMemo(() => {
     const fetchData =
       async () => {
 
-        const {
-          data: clientsData,
-        } = await supabase
+       // OBTENER TODOS LOS CLIENTES POR BLOQUES DE 1000
+let clientsData: any[] = [];
+let from = 0;
+const pageSize = 1000;
 
-        .from("clients")
+while (true) {
+  const {
+    data,
+    error
+  } = await supabase
+    .from("clients")
+    .select("*")
+    .eq("active", true)
+    .eq("branch_id", selectedBranch)
+    .order("id", { ascending: true })
+    .range(from, from + pageSize - 1);
 
-.select("*")
+  if (error) {
+    console.error("Error cargando clientes:", error);
+    break;
+  }
 
-.eq(
-  "active",
-  true
-)
+  clientsData = [
+    ...clientsData,
+    ...(data || [])
+  ];
 
-.eq(
-  "branch_id",
-  selectedBranch
-);
+  if (!data || data.length < pageSize) {
+    break;
+  }
+
+  from += pageSize;
+}
 
       const { data: servicesData } = await supabase
   .from("branch_services")
@@ -2487,7 +2503,7 @@ if (
           </div>
 
           <button
-        onClick={() => {
+        onClick={async () => {
 
   setEditingId(null);
 
@@ -2515,7 +2531,7 @@ if (
 
   setSavedSubtotal(0);
   setSavedTotalPrice(0);
-
+await fetchData();
   setShowModal(true);
 
 }}
