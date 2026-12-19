@@ -201,73 +201,72 @@ useEffect(() => {
 
 
 
+
 const loadFormData = async () => {
+  try {
+    let clientsData: any[] = [];
+    let from = 0;
+    const pageSize = 1000;
 
-  // OBTENER TODOS LOS CLIENTES POR BLOQUES DE 1000
-  let clientsData: any[] = [];
-  let from = 0;
-  const pageSize = 1000;
+    while (true) {
+      const { data, error } = await supabase
+        .from("clients")
+        .select("*")
+        .eq("active", true)
+        .eq("branch_id", selectedBranch)
+        .order("id", { ascending: true })
+        .range(from, from + pageSize - 1);
 
-  while (true) {
-    const {
-      data,
-      error
-    } = await supabase
-      .from("clients")
-      .select("*")
-      .eq("active", true)
+      if (error) {
+        console.error("Error cargando clientes:", error);
+        alert("No se pudieron cargar los clientes: " + error.message);
+        return;
+      }
+
+      clientsData = [...clientsData, ...(data || [])];
+
+      if (!data || data.length < pageSize) break;
+
+      from += pageSize;
+    }
+
+    setClients(clientsData);
+
+    const { data: servicesData, error: servicesError } = await supabase
+      .from("branch_services")
+      .select(`
+        service_id,
+        price,
+        services(
+          id,
+          name,
+          duration,
+          protocol_url,
+          allow_packages,
+          protocol_text
+        )
+      `)
       .eq("branch_id", selectedBranch)
-      .order("id", { ascending: true })
-      .range(from, from + pageSize - 1);
+      .eq("active", true)
+      .order("service_id");
 
-    if (error) {
-      console.error("Error cargando clientes:", error);
-      break;
+    if (servicesError) {
+      console.error("Error cargando servicios:", servicesError);
+      return;
     }
 
-    clientsData = [
-      ...clientsData,
-      ...(data || [])
-    ];
+    setServices(
+      (servicesData || []).map((item: any) => ({
+        ...item.services,
+        price: item.price,
+      }))
+    );
 
-    if (!data || data.length < pageSize) {
-      break;
-    }
-
-    from += pageSize;
+  } catch (error) {
+    console.error("Error en loadFormData:", error);
   }
-
-  setClients(clientsData);
-
-  // DEBAJO DE AQUÍ CONSERVA TU CÓDIGO ACTUAL
-
-
- const { data: servicesData } = await supabase
-  .from("branch_services")
-  .select(`
-    service_id,
-    price,
-    services(
-      id,
-      name,
-      duration,
-      protocol_url,
-      allow_packages,
-      protocol_text
-    )
-  `)
-  .eq("branch_id", selectedBranch)
-  .eq("active", true)
-  .order("service_id");
-
-setServices(
-  (servicesData || []).map((item: any) => ({
-    ...item.services,
-    price: item.price,
-  }))
-);
-
 };
+
 
 const loadPendingSales = async () => {
 
@@ -840,11 +839,9 @@ const deletePendingSale = async (id: number) => {
     />
 
     <button
-  onClick={async () => {
+ onClick={async () => {
   resetCreateSaleForm();
-
   await loadFormData();
-
   setShowCreateModal(true);
 }}
       className="bg-[#243847] text-white px-5 py-3 rounded-2xl whitespace-nowrap"
